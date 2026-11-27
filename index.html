@@ -91,9 +91,58 @@
     .header-links {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 16px;
       font-family: var(--font-mono);
       font-size: 12.5px;
+    }
+
+    .email-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      background: none;
+      border: none;
+      padding: 2px;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .copy-btn:hover,
+    .copy-btn.is-copied {
+      color: var(--ink);
+    }
+
+    .copy-btn svg {
+      width: 12px;
+      height: 12px;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .copy-btn .copy-label {
+      display: none;
+    }
+
+    .copy-btn.is-copied .copy-icon {
+      display: none;
+    }
+
+    .copy-btn.is-copied .copy-label {
+      display: inline;
     }
 
     .status-note {
@@ -324,6 +373,7 @@
 
     .footer-links {
       display: flex;
+      align-items: center;
       gap: 16px;
     }
 
@@ -444,7 +494,16 @@
       <div class="header-meta">
         <nav class="header-links" aria-label="Links">
           <a href="https://github.com/MemoryIt" target="_blank" rel="noopener">GitHub ↗</a>
-          <a href="mailto:MouSH314@outlook.com">MouSH314@outlook.com</a>
+          <span class="email-group">
+            <a href="mailto:MouSH314@outlook.com">MouSH314@outlook.com</a>
+            <button class="copy-btn" type="button" data-copy="MouSH314@outlook.com" aria-label="复制邮箱地址" title="复制邮箱地址">
+              <svg class="copy-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="5.5" y="5.5" width="8" height="8" rx="1.2"></rect>
+                <path d="M10.5 5.5V3.7A1.2 1.2 0 0 0 9.3 2.5H3.7A1.2 1.2 0 0 0 2.5 3.7v5.6a1.2 1.2 0 0 0 1.2 1.2h1.8"></path>
+              </svg>
+              <span class="copy-label">已复制</span>
+            </button>
+          </span>
         </nav>
         <div class="status-note">
           <span>在找 Agent 相关全职工作。</span>
@@ -710,7 +769,16 @@
       <span>MemoryIt</span>
       <div class="footer-links">
         <a href="https://github.com/MemoryIt" target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="mailto:MouSH314@outlook.com">Email</a>
+        <span class="email-group">
+          <a href="mailto:MouSH314@outlook.com">Email</a>
+          <button class="copy-btn" type="button" data-copy="MouSH314@outlook.com" aria-label="复制邮箱地址" title="复制邮箱地址">
+            <svg class="copy-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="5.5" y="5.5" width="8" height="8" rx="1.2"></rect>
+              <path d="M10.5 5.5V3.7A1.2 1.2 0 0 0 9.3 2.5H3.7A1.2 1.2 0 0 0 2.5 3.7v5.6a1.2 1.2 0 0 0 1.2 1.2h1.8"></path>
+            </svg>
+            <span class="copy-label">已复制</span>
+          </button>
+        </span>
       </div>
     </footer>
 
@@ -803,6 +871,53 @@
         if (e.key === 'Escape' && lightbox.classList.contains('is-open')) {
           closeLightbox();
         }
+      });
+
+      /* 3. 一键复制邮箱（兼容现代浏览器、本地预览及微信内置浏览器） */
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (_) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).then(
+            function () { return true; },
+            function () { return fallbackCopy(text); }
+          );
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        let timer = null;
+        btn.addEventListener('click', function () {
+          const text = btn.getAttribute('data-copy');
+          if (!text) return;
+          copyText(text).then(function (ok) {
+            if (!ok) return;
+            btn.classList.add('is-copied');
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(function () {
+              btn.classList.remove('is-copied');
+            }, 1500);
+          });
+        });
       });
     })();
   </script>
