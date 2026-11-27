@@ -245,35 +245,33 @@
       opacity: 0.94;
     }
 
-    /* 16:9 录屏框 */
+    /* 自适应比例录屏框 */
     .video-frame {
       width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: 68dvh;
       border: 1px solid var(--rule);
-      background-color: #000000;
+      background-color: var(--media-bg);
       overflow: hidden;
     }
 
     .video-frame video {
       width: 100%;
-      height: 100%;
+      height: auto;
       display: block;
-      object-fit: contain;
-      background-color: #000000;
+      background-color: var(--media-bg);
     }
 
     /* voxel-challenge 专属 2x2 形态矩阵 */
     .voxel-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 0;
+      border: 1px solid var(--rule);
+      overflow: hidden;
     }
 
     .voxel-tile {
       width: 100%;
       aspect-ratio: 16 / 9;
-      border: 1px solid var(--rule);
       background-color: var(--media-bg);
       overflow: hidden;
       cursor: zoom-in;
@@ -341,6 +339,7 @@
 
     .lightbox-inner {
       max-width: 96vw;
+      max-height: 92vh;
       max-height: 92dvh;
       display: flex;
       flex-direction: column;
@@ -351,6 +350,7 @@
 
     .lightbox-img {
       max-width: 96vw;
+      max-height: 85vh;
       max-height: 85dvh;
       width: auto;
       height: auto;
@@ -488,7 +488,7 @@
 
             <figure class="media-figure">
               <div class="video-frame">
-                <video controls playsinline webkit-playsinline preload="metadata" poster="./assets/todo/cover.jpg">
+                <video controls playsinline webkit-playsinline x5-playsinline="true" preload="metadata" poster="./assets/todo/cover.jpg">
                   <source src="./assets/todo/demo.mp4" type="video/mp4" />
                 </video>
               </div>
@@ -545,10 +545,10 @@
           </p>
 
           <div class="media-stack">
-            <!-- 预埋：放入 assets/dsh-trail/poster.svg 后取消此段注释
+            <!-- 预埋：放入 assets/dsh-trail-plugin/poster.svg 后取消此段注释
             <figure class="media-figure">
-              <div class="image-frame" data-zoom="./assets/dsh-trail/poster.svg" data-caption="Fig 3. log.jsonl 只读事件投影与分支跳转机制">
-                <img src="./assets/dsh-trail/poster.svg" alt="dsh-trail-plugin 原理图" loading="lazy" />
+              <div class="image-frame" data-zoom="./assets/dsh-trail-plugin/poster.svg" data-caption="Fig 3. log.jsonl 只读事件投影与分支跳转机制">
+                <img src="./assets/dsh-trail-plugin/poster.svg" alt="dsh-trail-plugin 原理图" loading="lazy" />
               </div>
               <figcaption class="media-caption">
                 <span class="fig-label">Fig 3.</span>log.jsonl 只读事件投影与分支跳转机制（点击放大）
@@ -557,8 +557,8 @@
             -->
 
             <figure class="media-figure">
-              <div class="image-frame" data-zoom="./assets/dsh-trail/demo.jpg" data-caption="Demo 2. 线性会话树形导航与任意历史节点分叉">
-                <img src="./assets/dsh-trail/demo.jpg" alt="dsh-trail-plugin 界面展示" loading="lazy" />
+              <div class="image-frame" data-zoom="./assets/dsh-trail-plugin/demo.jpg" data-caption="Demo 2. 线性会话树形导航与任意历史节点分叉">
+                <img src="./assets/dsh-trail-plugin/demo.jpg" alt="dsh-trail-plugin 界面展示" loading="lazy" />
               </div>
               <figcaption class="media-caption">
                 <span class="fig-label">Demo 2.</span>线性会话树形导航与任意历史节点分叉
@@ -584,10 +584,10 @@
           </p>
 
           <div class="media-stack">
-            <!-- 预埋：放入 assets/pi-wechat/poster.svg 后取消此段注释
+            <!-- 预埋：放入 assets/pi-wechat-extension/poster.svg 后取消此段注释
             <figure class="media-figure">
-              <div class="image-frame" data-zoom="./assets/pi-wechat/poster.svg" data-caption="Fig 4. 单轮防刷屏生命周期解耦与端口/适配器隔离">
-                <img src="./assets/pi-wechat/poster.svg" alt="pi-wechat-extension 状态机与架构图" loading="lazy" />
+              <div class="image-frame" data-zoom="./assets/pi-wechat-extension/poster.svg" data-caption="Fig 4. 单轮防刷屏生命周期解耦与端口/适配器隔离">
+                <img src="./assets/pi-wechat-extension/poster.svg" alt="pi-wechat-extension 状态机与架构图" loading="lazy" />
               </div>
               <figcaption class="media-caption">
                 <span class="fig-label">Fig 4.</span>单轮防刷屏生命周期解耦与端口/适配器隔离（点击放大）
@@ -597,8 +597,8 @@
 
             <figure class="media-figure">
               <div class="video-frame">
-                <video controls playsinline webkit-playsinline preload="metadata" poster="./assets/pi-wechat/cover.jpg">
-                  <source src="./assets/pi-wechat/demo.mp4" type="video/mp4" />
+                <video controls playsinline webkit-playsinline x5-playsinline="true" preload="metadata" poster="./assets/pi-wechat-extension/cover.jpg">
+                  <source src="./assets/pi-wechat-extension/demo.mp4" type="video/mp4" />
                 </video>
               </div>
               <figcaption class="media-caption">
@@ -661,7 +661,7 @@
         <div class="entry-date">2022.05</div>
         <div class="entry-body">
           <div class="entry-head">
-            <h2 class="entry-title">voxel-challenge · 57 行正交参数化体素魔方</h2>
+            <h2 class="entry-title">voxel-challenge · 66 行正交参数化体素魔方</h2>
             <div class="entry-links">
               <a href="https://github.com/MemoryIt/voxel-challenge" target="_blank" rel="noopener">GitHub ↗</a>
               <a href="https://github.com/MemoryIt/voxel-challenge/blob/main/main.py" target="_blank" rel="noopener">main.py ↗</a>
@@ -669,27 +669,27 @@
           </div>
           <div class="entry-stack">Taichi / Python</div>
           <p class="entry-desc">
-            99 行代码约束的体素挑战赛作品，基于 Taichi 官方底层 <code>set_voxel</code> 接口，用 57 行代码实现了一套可旋转的三阶/镜面魔方抽象。将几何形变、色彩置换与块体/骨架/贴面三通道材质解耦为正交参数，通过不同输入参数衍生出多种空间与光影形态。
+            99 行代码约束的体素挑战赛作品，基于 Taichi 官方底层 <code>set_voxel</code> 接口，用 66 行代码实现了一套可旋转的三阶/镜面魔方抽象。将几何形变、色彩置换与块体/骨架/贴面三通道材质解耦为正交参数，通过不同输入参数衍生出多种空间与光影形态。
           </p>
 
           <div class="media-stack">
             <figure class="media-figure">
               <div class="voxel-grid">
-                <div class="voxel-tile" data-zoom="./assets/voxel/01-main.jpg" data-caption="voxel-challenge · 悬浮彩面（参赛主提交图）">
-                  <img src="./assets/voxel/01-main.jpg" alt="体素魔方悬浮彩面形态" loading="lazy" />
+                <div class="voxel-tile" data-zoom="./assets/voxel-challenge/01-main.jpg" data-caption="voxel-challenge · 悬浮彩面（参赛主提交图）">
+                  <img src="./assets/voxel-challenge/01-main.jpg" alt="体素魔方悬浮彩面形态" loading="lazy" />
                 </div>
-                <div class="voxel-tile" data-zoom="./assets/voxel/02-wireframe.jpg" data-caption="voxel-challenge · 纯骨架线框与投影">
-                  <img src="./assets/voxel/02-wireframe.jpg" alt="体素魔方纯骨架形态" loading="lazy" />
+                <div class="voxel-tile" data-zoom="./assets/voxel-challenge/02-wireframe.jpg" data-caption="voxel-challenge · 纯骨架线框与投影">
+                  <img src="./assets/voxel-challenge/02-wireframe.jpg" alt="体素魔方纯骨架形态" loading="lazy" />
                 </div>
-                <div class="voxel-tile" data-zoom="./assets/voxel/03-avatar.jpg" data-caption="voxel-challenge · 暗场内光源透射（现 GitHub 头像）">
-                  <img src="./assets/voxel/03-avatar.jpg" alt="体素魔方暗场九宫格形态" loading="lazy" />
+                <div class="voxel-tile" data-zoom="./assets/voxel-challenge/03-avatar.jpg" data-caption="voxel-challenge · 暗场内光源透射（现 GitHub 头像）">
+                  <img src="./assets/voxel-challenge/03-avatar.jpg" alt="体素魔方暗场九宫格形态" loading="lazy" />
                 </div>
-                <div class="voxel-tile" data-zoom="./assets/voxel/04-shadow.jpg" data-caption="voxel-challenge · 错位旋转暗场光影">
-                  <img src="./assets/voxel/04-shadow.jpg" alt="体素魔方错位旋转暗场光影" loading="lazy" />
+                <div class="voxel-tile" data-zoom="./assets/voxel-challenge/04-shadow.jpg" data-caption="voxel-challenge · 错位旋转暗场光影">
+                  <img src="./assets/voxel-challenge/04-shadow.jpg" alt="体素魔方错位旋转暗场光影" loading="lazy" />
                 </div>
               </div>
               <figcaption class="media-caption">
-                <span class="fig-label">Fig 6.</span>同一份 57 行代码在不同参数下的四种衍生形态，左下角现为 GitHub 头像（点击可查看大图）
+                <span class="fig-label">Fig 6.</span>同一份 66 行代码在不同参数下的四种衍生形态，左下角现为 GitHub 头像（点击可查看大图）
               </figcaption>
             </figure>
           </div>
