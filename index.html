@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memory it</title>
+  <meta name="description" content="Memory it — Projects & engineering archive." />
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --ink: #111111;
+      --ink-body: #333333;
+      --ink-muted: #6E6E6E;
+      --rule: #E5E5E5;
+      --rule-strong: #111111;
+      --media-bg: #F5F5F5;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      line-height: 1.7;
+    }
+
+    a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--rule);
+      transition: border-color 0.15s ease;
+    }
+
+    a:hover {
+      border-bottom-color: var(--rule-strong);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      color: var(--ink);
+    }
+
+    /* 主容器：
+       - < 640px：手机竖屏，满宽 + 18px 留白
+       - 640px ~ 959px：折叠屏展开 / 平板，居中锁死 720px
+       - >= 960px：桌面宽屏，扩至 960px 并展开左侧 160px 时间轴 */
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 36px 18px 80px;
+    }
+
+    /* 1. 页头 */
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+
+    .site-name {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .status-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .status-note .en {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    /* 2. 极简筛选条 */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .filter-btn {
+      background: none;
+      border: none;
+      padding: 2px 0;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-btn .count {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      margin-left: 3px;
+    }
+
+    .filter-btn:hover {
+      color: var(--ink);
+    }
+
+    .filter-btn.is-active {
+      color: var(--ink);
+      font-weight: 500;
+      border-bottom-color: var(--rule-strong);
+    }
+
+    /* 3. 时间倒序项目流 */
+    .works {
+      display: block;
+    }
+
+    .entry {
+      padding: 36px 0;
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .entry.is-hidden {
+      display: none;
+    }
+
+    .entry-date {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+    }
+
+    .entry-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .entry-links {
+      display: flex;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .entry-tag-muted {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .entry-stack {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .entry-desc {
+      margin-top: 12px;
+      max-width: 680px;
+      font-size: 0.95rem;
+      color: var(--ink-body);
+    }
+
+    /* 可视化区域：同宽上下平铺 */
+    .media-stack {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .media-figure {
+      width: 100%;
+    }
+
+    /* LaTeX Poster / 静态图片框 */
+    .image-frame {
+      width: 100%;
+      border: 1px solid var(--rule);
+      background-color: var(--bg);
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .image-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: opacity 0.15s ease;
+    }
+
+    .image-frame:hover img {
+      opacity: 0.94;
+    }
+
+    /* 16:9 录屏框 */
+    .video-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 68dvh;
+      border: 1px solid var(--rule);
+      background-color: #000000;
+      overflow: hidden;
+    }
+
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background-color: #000000;
+    }
+
+    /* voxel-challenge 专属 2x2 形态矩阵 */
+    .voxel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .voxel-tile {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--rule);
+      background-color: var(--media-bg);
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .voxel-tile img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transition: opacity 0.15s ease;
+    }
+
+    .voxel-tile:hover img {
+      opacity: 0.9;
+    }
+
+    .media-caption {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .media-caption .fig-label {
+      font-family: var(--font-mono);
+      color: var(--ink);
+      margin-right: 6px;
+    }
+
+    /* 页脚 */
+    .footer {
+      padding-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+    }
+
+    /* 图片 / SVG 全屏放大预览（Lightbox） */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(17, 17, 17, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.is-open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      max-width: 96vw;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: default;
+    }
+
+    .lightbox-img {
+      max-width: 96vw;
+      max-height: 85dvh;
+      width: auto;
+      height: auto;
+      display: block;
+      background: #FFFFFF; /* 保证透明底 LaTeX SVG 放大时黑线清晰可见 */
+      border: 1px solid #333333;
+    }
+
+    .lightbox-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+      color: #D4D4D4;
+    }
+
+    .lightbox-close {
+      background: none;
+      border: 1px solid #666666;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 10px;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover {
+      border-color: #FFFFFF;
+    }
+
+    /* =========================================================
+       三态响应式断点
+       1. < 640px：手机 / 折叠屏合上（上方默认单栏）
+       2. 640px ~ 959px：折叠屏展开 / 平板（保持 720px 单主轴居中）
+       3. >= 960px：电脑宽屏（960px + 左侧 160px 独立时间轴）
+       ========================================================= */
+    @media (min-width: 640px) {
+      .container {
+        padding: 52px 28px 96px;
+      }
+
+      .header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+      }
+
+      .header-meta {
+        align-items: flex-end;
+        text-align: right;
+      }
+
+      .entry {
+        padding: 44px 0;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .container {
+        max-width: 960px;
+        padding: 64px 32px 112px;
+      }
+
+      .entry {
+        grid-template-columns: 160px 1fr;
+        gap: 32px;
+      }
+
+      .entry-date {
+        padding-top: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+
+    <!-- 页头：左侧署名，右侧联系方式与极简双语求职状态 -->
+    <header class="header">
+      <h1 class="site-name">Memory it</h1>
+      <div class="header-meta">
+        <nav class="header-links" aria-label="Links">
+          <a href="https://github.com/MemoryIt" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="mailto:MouSH314@outlook.com">MouSH314@outlook.com</a>
+        </nav>
+        <div class="status-note">
+          <span>在找 Agent 相关全职工作。</span>
+          <span class="en">Looking for full-time Agent roles.</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 筛选条（支持 URL 参数 ?tab=agent） -->
+    <nav class="filter-bar" aria-label="项目筛选">
+      <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">
+        全部<span class="count">(7)</span>
+      </button>
+      <button class="filter-btn" type="button" data-filter="agent" aria-pressed="false">
+        Agent<span class="count">(4)</span>
+      </button>
+    </nav>
+
+    <!-- 时间倒序项目流 -->
+    <section class="works" aria-label="项目列表">
+
+      <!-- 1. todo -->
+      <article class="entry" data-category="agent">
+        <div class="entry-date">2026.10 – 2026.11</div>
+        <div class="entry-body">
+          <div class="entry-head">
+            <h2 class="entry-title">todo · 内嵌 AI 助手的任务协同应用</h2>
+            <div class="entry-links">
+              <a href="https://github.com/MemoryIt/todo" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+          <div class="entry-stack">CopilotKit / Mastra / AG-UI / Langfuse</div>
+          <p class="entry-desc">
+            带内嵌 AI 助手的待办应用，自然语言操作与手动界面共享同一数据源，AI 异常时可独立降级。通过进程内校验端口与模糊指令反问控制越权，配套 8 类离线评测与 156 项单元测试。
+          </p>
+
+          <div class="media-stack">
+            <!-- 预埋：放入 assets/todo/poster.svg 后取消此段注释
+            <figure class="media-figure">
+              <div class="image-frame" data-zoom="./assets/todo/poster.svg" data-caption="Fig 1. 单数据源协同链路、进程内校验端口与离线评测结构">
+                <img src="./assets/todo/poster.svg" alt="todo 架构原理图" loading="lazy" />
+              </div>
+              <figcaption class="media-caption">
+                <span class="fig-label">Fig 1.</span>单数据源协同链路、进程内校验端口与离线评测结构（点击放大）
+              </figcaption>
+            </figure>
+            -->
+
+            <figure class="media-figure">
+              <div class="video-frame">
+                <video controls playsinline webkit-playsinline preload="metadata" poster="./assets/todo/cover.jpg">
+                  <source src="./assets/todo/demo.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <figcaption class="media-caption">
+                <span class="fig-label">Demo 1.</span>自然语言操作待办、模糊指令反问与界面实时同步
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. HomeLab -->
+      <article class="entry" data-category="agent">
+        <div class="entry-date">2026.08 – 2026.11</div>
+        <div class="entry-body">
+          <div class="entry-head">
+            <h2 class="entry-title">HomeLab · 私有化 Agent 开发与运行环境</h2>
+            <span class="entry-tag-muted">Self-Hosted</span>
+          </div>
+          <div class="entry-stack">Docker Compose / Tailscale / LiteLLM / Forgejo / Langfuse / Bun</div>
+          <p class="entry-desc">
+            自托管的多 Agent 开发与运行环境，基于 Tailscale sidecar 实现零公网端口暴露的内网 HTTPS 互访。支持 Bun 容器隔离、<code>git worktree</code> 并行开发与 LiteLLM 虚拟 Key 路由，前述应用及该容器自身均在此环境完成自举迭代。
+          </p>
+
+          <!-- 预埋：放入 assets/homelab/poster.svg 后取消此段注释
+          <div class="media-stack">
+            <figure class="media-figure">
+              <div class="image-frame" data-zoom="./assets/homelab/poster.svg" data-caption="Fig 2. 私有网络隔离、模型网关路由与多容器自举开发拓扑">
+                <img src="./assets/homelab/poster.svg" alt="HomeLab 私有化架构拓扑图" loading="lazy" />
+              </div>
+              <figcaption class="media-caption">
+                <span class="fig-label">Fig 2.</span>私有网络隔离、模型网关路由与多容器自举开发拓扑（点击放大）
+              </figcaption>
+            </figure>
+          </div>
+          -->
+        </div>
+      </article>
+
+      <!-- 3. dsh-trail-plugin -->
+      <article class="entry" data-category="agent">
+        <div class="entry-date">2026.08</div>
+        <div class="entry-body">
+          <div class="entry-head">
+            <h2 class="entry-title">dsh-trail-plugin · DeepSeek Harness 会话树插件</h2>
+            <div class="entry-links">
+              <a href="https://github.com/MemoryIt/dsh-trail-plugin" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://www.npmjs.com/package/dsh-trail-plugin" target="_blank" rel="noopener">npm ↗</a>
+            </div>
+          </div>
+          <div class="entry-stack">DeepSeek Harness / TypeScript / npm</div>
+          <p class="entry-desc">
+            为 DeepSeek Harness 开发的非侵入式会话导航插件。基于原始 <code>log.jsonl</code> 建立只读事件投影，在界面左侧提供可跳转、可分叉的树形会话视图，已发布至 npm。
+          </p>
+
+          <div class="media-stack">
+            <!-- 预埋：放入 assets/dsh-trail/poster.svg 后取消此段注释
+            <figure class="media-figure">
+              <div class="image-frame" data-zoom="./assets/dsh-trail/poster.svg" data-caption="Fig 3. log.jsonl 只读事件投影与分支跳转机制">
+                <img src="./assets/dsh-trail/poster.svg" alt="dsh-trail-plugin 原理图" loading="lazy" />
+              </div>
+              <figcaption class="media-caption">
+                <span class="fig-label">Fig 3.</span>log.jsonl 只读事件投影与分支跳转机制（点击放大）
+              </figcaption>
+            </figure>
+            -->
+
+            <figure class="media-figure">
+              <div class="image-frame" data-zoom="./assets/dsh-trail/demo.jpg" data-caption="Demo 2. 线性会话树形导航与任意历史节点分叉">
+                <img src="./assets/dsh-trail/demo.jpg" alt="dsh-trail-plugin 界面展示" loading="lazy" />
+              </div>
+              <figcaption class="media-caption">
+                <span class="fig-label">Demo 2.</span>线性会话树形导航与任意历史节点分叉
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. pi-wechat-extension -->
+      <article class="entry" data-category="agent">
+        <div class="entry-date">2026.04 – 2026.10</div>
+        <div class="entry-body">
+          <div class="entry-head">
+            <h2 class="entry-title">pi-wechat-extension · Pi Coding Agent 微信通道扩展</h2>
+            <div class="entry-links">
+              <a href="https://github.com/MemoryIt/pi-wechat-extension" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+          <div class="entry-stack">Pi Coding Agent / Ports &amp; Adapters / TypeScript</div>
+          <p class="entry-desc">
+            打通个人微信与本地 Pi Coding Agent 的双向消息通道，支持自然语言派发任务并主动回传文件。解耦了单步推理结束与整轮任务收尾以防止刷屏，采用端口与适配器模式隔离第三方协议并支持 CI 单测。
+          </p>
+
+          <div class="media-stack">
+            <!-- 预埋：放入 assets/pi-wechat/poster.svg 后取消此段注释
+            <figure class="media-figure">
+              <div class="image-frame" data-zoom="./assets/pi-wechat/poster.svg" data-caption="Fig 4. 单轮防刷屏生命周期解耦与端口/适配器隔离">
+                <img src="./assets/pi-wechat/poster.svg" alt="pi-wechat-extension 状态机与架构图" loading="lazy" />
+              </div>
+              <figcaption class="media-caption">
+                <span class="fig-label">Fig 4.</span>单轮防刷屏生命周期解耦与端口/适配器隔离（点击放大）
+              </figcaption>
+            </figure>
+            -->
+
+            <figure class="media-figure">
+              <div class="video-frame">
+                <video controls playsinline webkit-playsinline preload="metadata" poster="./assets/pi-wechat/cover.jpg">
+                  <source src="./assets/pi-wechat/demo.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <figcaption class="media-caption">
+                <span class="fig-label">Demo 3.</span>微信内驱动本地 Agent 执行任务与文件回传
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. llama.cpp -->
+      <article class="entry" data-category="other">
+        <div class="entry-date">2025.09</div>
+        <div class="entry-body">
+          <div class="entry-head">
+            <h2 class="entry-title">llama.cpp · Metal 后端门控归一化算子融合</h2>
+            <div class="entry-links">
+              <a href="https://github.com/ggml-org/llama.cpp/pull/16143" target="_blank" rel="noopener">PR #16143 ↗</a>
+            </div>
+          </div>
+          <div class="entry-stack">C++ / Metal GPU / PyTorch</div>
+          <p class="entry-desc">
+            在 Qwen3-Next 合入上游前，将门控归一化的三次算子调用融合为单个 Metal GPU kernel，改动严格收敛于 Metal 后端。补充了 20 个边界用例，并用 PyTorch 脚本完成精度对拍，最大绝对误差为 <code>7.2e-7</code>（容差 <code>1e-5</code>）。
+          </p>
+
+          <!-- 预埋：放入 assets/llama-cpp/poster.svg 后取消此段注释
+          <div class="media-stack">
+            <figure class="media-figure">
+              <div class="image-frame" data-zoom="./assets/llama-cpp/poster.svg" data-caption="Fig 5. 门控归一化三算子融合计算图与精度对拍结果">
+                <img src="./assets/llama-cpp/poster.svg" alt="llama.cpp Metal 算子融合示意图" loading="lazy" />
+              </div>
+              <figcaption class="media-caption">
+                <span class="fig-label">Fig 5.</span>门控归一化三算子融合计算图与精度对拍结果（点击放大）
+              </figcaption>
+            </figure>
+          </div>
+          -->
+        </div>
+      </article>
+
+      <!-- 6. OnlyChat -->
+      <article class="entry" data-category="other">
+        <div class="entry-date">2025.08</div>
+        <div class="entry-body">
+          <div class="entry-head">
+            <h2 class="entry-title">OnlyChat · 终端多模型对话脚手架</h2>
+            <div class="entry-links">
+              <a href="https://github.com/MemoryIt/OnlyChat" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+          <div class="entry-stack">TypeScript / PocketFlow</div>
+          <p class="entry-desc">
+            基于 PocketFlow 编写的极简终端对话工具，支持接入多类 OpenAI 兼容接口与本地推理服务。
+          </p>
+        </div>
+      </article>
+
+      <!-- 7. voxel-challenge -->
+      <article class="entry" data-category="other">
+        <div class="entry-date">2022.05</div>
+        <div class="entry-body">
+          <div class="entry-head">
+            <h2 class="entry-title">voxel-challenge · 57 行正交参数化体素魔方</h2>
+            <div class="entry-links">
+              <a href="https://github.com/MemoryIt/voxel-challenge" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://github.com/MemoryIt/voxel-challenge/blob/main/main.py" target="_blank" rel="noopener">main.py ↗</a>
+            </div>
+          </div>
+          <div class="entry-stack">Taichi / Python</div>
+          <p class="entry-desc">
+            99 行代码约束的体素挑战赛作品，基于 Taichi 官方底层 <code>set_voxel</code> 接口，用 57 行代码实现了一套可旋转的三阶/镜面魔方抽象。将几何形变、色彩置换与块体/骨架/贴面三通道材质解耦为正交参数，通过不同输入参数衍生出多种空间与光影形态。
+          </p>
+
+          <div class="media-stack">
+            <figure class="media-figure">
+              <div class="voxel-grid">
+                <div class="voxel-tile" data-zoom="./assets/voxel/01-main.jpg" data-caption="voxel-challenge · 悬浮彩面（参赛主提交图）">
+                  <img src="./assets/voxel/01-main.jpg" alt="体素魔方悬浮彩面形态" loading="lazy" />
+                </div>
+                <div class="voxel-tile" data-zoom="./assets/voxel/02-wireframe.jpg" data-caption="voxel-challenge · 纯骨架线框与投影">
+                  <img src="./assets/voxel/02-wireframe.jpg" alt="体素魔方纯骨架形态" loading="lazy" />
+                </div>
+                <div class="voxel-tile" data-zoom="./assets/voxel/03-avatar.jpg" data-caption="voxel-challenge · 暗场内光源透射（现 GitHub 头像）">
+                  <img src="./assets/voxel/03-avatar.jpg" alt="体素魔方暗场九宫格形态" loading="lazy" />
+                </div>
+                <div class="voxel-tile" data-zoom="./assets/voxel/04-shadow.jpg" data-caption="voxel-challenge · 错位旋转暗场光影">
+                  <img src="./assets/voxel/04-shadow.jpg" alt="体素魔方错位旋转暗场光影" loading="lazy" />
+                </div>
+              </div>
+              <figcaption class="media-caption">
+                <span class="fig-label">Fig 6.</span>同一份 57 行代码在不同参数下的四种衍生形态，左下角现为 GitHub 头像（点击可查看大图）
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- 极简页脚 -->
+    <footer class="footer">
+      <span>Memory it</span>
+      <div class="footer-links">
+        <a href="https://github.com/MemoryIt" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="mailto:MouSH314@outlook.com">Email</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- 全屏图片 / SVG 预览灯箱 -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+    <div class="lightbox-inner">
+      <img class="lightbox-img" id="lightboxImg" src="" alt="" />
+      <div class="lightbox-bar">
+        <span id="lightboxCaption"></span>
+        <button class="lightbox-close" id="lightboxClose" type="button">ESC / 关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      /* 1. 筛选逻辑（支持 ?tab=agent 直达） */
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const entries = document.querySelectorAll('.entry');
+
+      function applyFilter(filter) {
+        const target = filter === 'agent' ? 'agent' : 'all';
+        filterBtns.forEach(function (btn) {
+          const active = btn.getAttribute('data-filter') === target;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+        entries.forEach(function (entry) {
+          const cat = entry.getAttribute('data-category');
+          const show = target === 'all' || cat === target;
+          entry.classList.toggle('is-hidden', !show);
+        });
+      }
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const f = btn.getAttribute('data-filter');
+          applyFilter(f);
+          const url = new URL(window.location.href);
+          if (f === 'agent') {
+            url.searchParams.set('tab', 'agent');
+          } else {
+            url.searchParams.delete('tab');
+          }
+          window.history.replaceState({}, '', url);
+        });
+      });
+
+      const initialTab = new URLSearchParams(window.location.search).get('tab');
+      if (initialTab === 'agent') {
+        applyFilter('agent');
+      }
+
+      /* 2. 图片 / LaTeX SVG 灯箱预览 */
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxClose = document.getElementById('lightboxClose');
+
+      function openLightbox(src, caption) {
+        lightboxImg.src = src;
+        lightboxImg.alt = caption || '';
+        lightboxCaption.textContent = caption || '';
+        lightbox.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('is-open');
+        lightboxImg.src = '';
+        document.body.style.overflow = '';
+      }
+
+      document.addEventListener('click', function (e) {
+        const trigger = e.target.closest('[data-zoom]');
+        if (trigger) {
+          openLightbox(trigger.getAttribute('data-zoom'), trigger.getAttribute('data-caption'));
+        }
+      });
+
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox || e.target === lightboxClose) {
+          closeLightbox();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && lightbox.classList.contains('is-open')) {
+          closeLightbox();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
