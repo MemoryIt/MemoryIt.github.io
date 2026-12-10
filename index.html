@@ -576,25 +576,26 @@
         <div class="entry-body">
           <div class="entry-head">
             <h2 class="entry-title">HomeLab · 私有化 Agent 开发与运行环境</h2>
-            <span class="entry-tag-muted">Self-Hosted</span>
+            <div class="entry-links">
+              <span class="entry-tag-muted">Self-Hosted</span>
+              <a href="./assets/homelab/poster.pdf" target="_blank" rel="noopener">Poster PDF ↗</a>
+            </div>
           </div>
           <div class="entry-stack">Docker Compose / Tailscale / LiteLLM / Forgejo / Langfuse / Bun</div>
           <p class="entry-desc">
             自托管的多 Agent 开发与运行环境，基于 Tailscale sidecar 实现零公网端口暴露的内网 HTTPS 互访。支持 Bun 容器隔离、<code>git worktree</code> 并行开发与 LiteLLM 虚拟 Key 路由，前述应用及该容器自身均在此环境完成自举迭代。
           </p>
 
-          <!-- 预埋：放入 assets/homelab/poster.svg 后取消此段注释
           <div class="media-stack">
             <figure class="media-figure">
-              <div class="image-frame" data-zoom="./assets/homelab/poster.svg" data-caption="Fig 2. 私有网络隔离、模型网关路由与多容器自举开发拓扑">
-                <img src="./assets/homelab/poster.svg" alt="HomeLab 私有化架构拓扑图" loading="lazy" />
+              <div class="image-frame" data-zoom="./assets/homelab/poster.png" data-caption="Fig 2. 单台 Mac mini 双网三层隔离架构与容器内 Agent 自举交付闭环">
+                <img src="./assets/homelab/poster.png" alt="HomeLab 架构示意图" loading="lazy" />
               </div>
               <figcaption class="media-caption">
-                <span class="fig-label">Fig 2.</span>私有网络隔离、模型网关路由与多容器自举开发拓扑（点击放大）
+                <span class="fig-label">Fig 2.</span>单台 Mac mini 双网三层隔离架构与容器内 Agent 自举交付闭环（点击放大）
               </figcaption>
             </figure>
           </div>
-          -->
         </div>
       </article>
 
