@@ -162,6 +162,26 @@
       font-size: 11px;
     }
 
+    /* 1.5 个人简介 */
+    .intro {
+      margin-top: 8px;
+      padding: 20px 0 8px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .intro-zh {
+      font-size: 0.95rem;
+      color: var(--ink-body);
+      line-height: 1.75;
+    }
+
+    .intro-en {
+      margin-top: 6px;
+      font-size: 0.87rem;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+
     /* 2. 极简筛选条 */
     .filter-bar {
       display: flex;
@@ -516,6 +536,12 @@
         </div>
       </div>
     </header>
+
+    <!-- 个人简介（双语） -->
+    <section class="intro" aria-label="个人简介">
+      <p class="intro-zh">本科信息与计算科学，硕士心理学，教过两年数学与编程——一直在人与计算之间游走，如今探索碳基与硅基的协同进化。</p>
+      <p class="intro-en" lang="en">Bachelor's in Information &amp; Computing Science, Master's in Psychology, and two years teaching math and programming—moving between humans and computation, now exploring how carbon and silicon minds co-evolve.</p>
+    </section>
 
     <!-- 筛选条（支持 URL 参数 ?tab=agent） -->
     <nav class="filter-bar" aria-label="项目筛选">
