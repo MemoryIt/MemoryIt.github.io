@@ -243,6 +243,11 @@
       letter-spacing: 0.01em;
     }
 
+    .entry-date--concept {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
     .entry-head {
       display: flex;
       justify-content: space-between;
@@ -278,6 +283,17 @@
       font-family: var(--font-mono);
       font-size: 12px;
       color: var(--ink-muted);
+    }
+
+    .entry-badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
     }
 
     .entry-stack {
@@ -339,6 +355,22 @@
       height: auto;
       display: block;
       background-color: var(--media-bg);
+    }
+
+    /* 1:1 方形概念视频：等宽暗色画框居中展示 */
+    .video-frame--square {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #050809;
+    }
+
+    .video-frame--square video {
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      background-color: #050809;
     }
 
     /* voxel-challenge 专属 2x2 形态矩阵 */
@@ -546,15 +578,45 @@
     <!-- 筛选条（支持 URL 参数 ?tab=agent） -->
     <nav class="filter-bar" aria-label="项目筛选">
       <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">
-        全部<span class="count">(7)</span>
+        全部<span class="count">(8)</span>
       </button>
       <button class="filter-btn" type="button" data-filter="agent" aria-pressed="false">
-        Agent<span class="count">(4)</span>
+        Agent<span class="count">(5)</span>
       </button>
     </nav>
 
     <!-- 时间倒序项目流 -->
     <section class="works" aria-label="项目列表">
+
+      <!-- Concept 1. 跨 Agent 共享记忆 -->
+      <article class="entry" data-category="agent">
+        <div class="entry-date entry-date--concept">Concept · 概念设计</div>
+        <div class="entry-body">
+          <div class="entry-head">
+            <h2 class="entry-title">跨 Agent 共享记忆</h2>
+            <div class="entry-links">
+              <span class="entry-badge">Concept Video</span>
+            </div>
+          </div>
+          <div class="entry-stack">Cross-Agent Memory / Concept Film</div>
+          <p class="entry-desc">
+            将个人记忆从单个 AI 工具中抽离，由用户统一沉淀并按需向不同 Agent 细粒度授权，做到透明可见、随时可改、没有黑盒。
+          </p>
+
+          <div class="media-stack">
+            <figure class="media-figure">
+              <div class="video-frame video-frame--square">
+                <video controls playsinline webkit-playsinline x5-playsinline="true" preload="metadata">
+                  <source src="./assets/your-memory.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <figcaption class="media-caption">
+                <span class="fig-label">Concept 1</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
 
       <!-- 1. todo -->
       <article class="entry" data-category="agent">
