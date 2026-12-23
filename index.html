@@ -402,6 +402,13 @@
       opacity: 0.9;
     }
 
+    /* 双卡并排展示（中英双语竖版结果卡） */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
     .media-caption {
       margin-top: 8px;
       font-size: 12px;
@@ -578,7 +585,7 @@
     <!-- 筛选条（支持 URL 参数 ?tab=agent） -->
     <nav class="filter-bar" aria-label="项目筛选">
       <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">
-        全部<span class="count">(8)</span>
+        全部<span class="count">(9)</span>
       </button>
       <button class="filter-btn" type="button" data-filter="agent" aria-pressed="false">
         Agent<span class="count">(5)</span>
@@ -612,6 +619,39 @@
               </div>
               <figcaption class="media-caption">
                 <span class="fig-label">Concept 1</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+      <!-- VBTI -->
+      <article class="entry" data-category="other">
+        <div class="entry-date">2026.12</div>
+        <div class="entry-body">
+          <div class="entry-head">
+            <h2 class="entry-title"><a href="https://vbti.memoryit.dev" target="_blank" rel="noopener">VBTI · Vibe Coding 16 型协作人格测试</a></h2>
+            <div class="entry-links">
+              <a href="https://vbti.memoryit.dev" target="_blank" rel="noopener">vbti.memoryit.dev ↗</a>
+            </div>
+          </div>
+          <div class="entry-stack">Cloudflare Workers / D1 / Canvas / Vite</div>
+          <p class="entry-desc">
+            面向 Vibe Coding 玩家的中英双语 16 型协作人格测试，从领地、控制、算力与验收四维刻画人与 AI 的协作切片。前端基于原生 JS 与 Canvas 生成双语结果卡，由 Cloudflare Workers 与 D1 负责服务端算分、原子发号及 <code>HMAC-SHA256</code> 签名。
+          </p>
+
+          <div class="media-stack">
+            <figure class="media-figure">
+              <div class="card-grid">
+                <div class="image-frame" data-zoom="./assets/vbti/VBTI_ZH_EPLC_NO1_1440x1920.png" data-caption="VBTI · 中文版结果卡示例（EPLC / 细节控萌新）">
+                  <img src="./assets/vbti/VBTI_ZH_EPLC_NO1_1440x1920.png" alt="VBTI 中文版结果卡示例" loading="lazy" />
+                </div>
+                <div class="image-frame" data-zoom="./assets/vbti/VBTI_EN_EPLC_NO1_1440x1920.png" data-caption="VBTI · 英文版结果卡示例（EPLC / Careful Tinkerer）">
+                  <img src="./assets/vbti/VBTI_EN_EPLC_NO1_1440x1920.png" alt="VBTI 英文版结果卡示例" loading="lazy" />
+                </div>
+              </div>
+              <figcaption class="media-caption">
+                <span class="fig-label">Cards.</span>测试结果产出的中英双语卡牌示例（点击放大）
               </figcaption>
             </figure>
           </div>
